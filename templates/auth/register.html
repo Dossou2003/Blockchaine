@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-green-600 to-blue-600 rounded-full flex items-center justify-center">
+                <i class="fas fa-user-plus text-white text-2xl"></i>
+            </div>
+            <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+                Créer votre compte
+            </h2>
+            <p class="mt-2 text-sm text-gray-600">
+                Rejoignez la plateforme de trading IA la plus avancée
+            </p>
+        </div>
+
+        <!-- Formulaire d'inscription -->
+        <form class="mt-8 space-y-6" method="post">
+            {% csrf_token %}
+            
+            <div class="space-y-4">
+                <!-- Nom d'utilisateur -->
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">
+                        Nom d'utilisateur
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input id="username" name="username" type="text" required 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="Choisissez un nom d'utilisateur unique">
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                        Adresse email
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input id="email" name="email" type="email" required 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="votre@email.com">
+                    </div>
+                </div>
+
+                <!-- Prénom -->
+                <div>
+                    <label for="first_name" class="block text-sm font-medium text-gray-700 mb-1">
+                        Prénom
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-id-card text-gray-400"></i>
+                        </div>
+                        <input id="first_name" name="first_name" type="text" 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="Votre prénom">
+                    </div>
+                </div>
+
+                <!-- Nom de famille -->
+                <div>
+                    <label for="last_name" class="block text-sm font-medium text-gray-700 mb-1">
+                        Nom de famille
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-id-card text-gray-400"></i>
+                        </div>
+                        <input id="last_name" name="last_name" type="text" 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="Votre nom de famille">
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+                        Mot de passe
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="password" name="password" type="password" required 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="Minimum 8 caractères">
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500">
+                        Le mot de passe doit contenir au moins 8 caractères
+                    </p>
+                </div>
+
+                <!-- Confirmation du mot de passe -->
+                <div>
+                    <label for="password_confirm" class="block text-sm font-medium text-gray-700 mb-1">
+                        Confirmer le mot de passe
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="password_confirm" name="password_confirm" type="password" required 
+                               class="appearance-none block w-full px-3 py-3 pl-10 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
+                               placeholder="Répétez votre mot de passe">
+                    </div>
+                </div>
+
+                <!-- Tolérance au risque -->
+                <div>
+                    <label for="risk_tolerance" class="block text-sm font-medium text-gray-700 mb-1">
+                        Tolérance au risque
+                    </label>
+                    <select id="risk_tolerance" name="risk_tolerance" 
+                            class="block w-full px-3 py-3 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <option value="low">Faible - Conservateur</option>
+                        <option value="medium" selected>Moyen - Équilibré</option>
+                        <option value="high">Élevé - Agressif</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Conditions d'utilisation -->
+            <div class="flex items-center">
+                <input id="terms" name="terms" type="checkbox" required
+                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                <label for="terms" class="ml-2 block text-sm text-gray-900">
+                    J'accepte les 
+                    <a href="#" class="text-blue-600 hover:text-blue-500">conditions d'utilisation</a>
+                    et la 
+                    <a href="#" class="text-blue-600 hover:text-blue-500">politique de confidentialité</a>
+                </label>
+            </div>
+
+            <div>
+                <button type="submit" 
+                        class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <i class="fas fa-user-plus text-green-500 group-hover:text-green-400"></i>
+                    </span>
+                    Créer mon compte
+                </button>
+            </div>
+
+            <div class="text-center">
+                <p class="text-sm text-gray-600">
+                    Déjà un compte ? 
+                    <a href="{% url 'login' %}" class="font-medium text-blue-600 hover:text-blue-500">
+                        Se connecter
+                    </a>
+                </p>
+            </div>
+        </form>
+
+        <!-- Avantages de l'inscription -->
+        <div class="bg-green-50 border border-green-200 rounded-md p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-gift text-green-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-green-800">Bonus de bienvenue !</h3>
+                    <div class="mt-2 text-sm text-green-700">
+                        <p>• Compte de démonstration avec 10,000$</p>
+                        <p>• Accès aux signaux IA premium</p>
+                        <p>• Support prioritaire</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const password = document.getElementById('password');
+    const passwordConfirm = document.getElementById('password_confirm');
+    
+    // Validation du mot de passe
+    function validatePassword() {
+        if (password.value !== passwordConfirm.value) {
+            passwordConfirm.setCustomValidity('Les mots de passe ne correspondent pas');
+        } else {
+            passwordConfirm.setCustomValidity('');
+        }
+    }
+    
+    password.addEventListener('change', validatePassword);
+    passwordConfirm.addEventListener('keyup', validatePassword);
+    
+    // Soumission du formulaire
+    form.addEventListener('submit', function(e) {
+        if (password.value !== passwordConfirm.value) {
+            e.preventDefault();
+            alert('Les mots de passe ne correspondent pas');
+            return;
+        }
+        
+        // Désactiver le bouton pendant la soumission
+        submitButton.disabled = true;
+        submitButton.innerHTML = `
+            <i class="fas fa-spinner fa-spin mr-2"></i>
+            Création du compte...
+        `;
+        
+        // Le formulaire sera soumis normalement
+    });
+    
+    // Animation des champs de saisie
+    const inputs = form.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.classList.add('ring-2', 'ring-blue-500', 'ring-opacity-50');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.classList.remove('ring-2', 'ring-blue-500', 'ring-opacity-50');
+        });
+    });
+    
+    // Validation en temps réel
+    const username = document.getElementById('username');
+    username.addEventListener('blur', function() {
+        if (this.value.length < 3) {
+            this.setCustomValidity('Le nom d\'utilisateur doit contenir au moins 3 caractères');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+});
+</script>
+{% endblock %}

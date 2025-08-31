@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f0f0f0; 
+            padding: 20px; 
+        }
+        .test-box { 
+            background-color: white; 
+            border: 2px solid #333; 
+            padding: 20px; 
+            margin: 20px; 
+            border-radius: 10px; 
+        }
+        .time { 
+            color: blue; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Page de Test</h1>
+    
+    <div class="test-box">
+        <h2>Test de stabilité</h2>
+        <p>Cette page devrait rester visible en permanence.</p>
+        <p>Heure actuelle : <span class="time" id="current-time"></span></p>
+        <p>Si cette page devient blanche, il y a un problème avec Django.</p>
+    </div>
+    
+    <div class="test-box">
+        <h3>Liens de test :</h3>
+        <ul>
+            <li><a href="/home/">Page d'accueil</a></li>
+            <li><a href="/login/">Page de connexion</a></li>
+            <li><a href="/register/">Page d'inscription</a></li>
+        </ul>
+    </div>
+    
+    <script>
+        // Script simple pour mettre à jour l'heure
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+        }
+        
+        // Mettre à jour l'heure toutes les secondes
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // Log pour debug
+        console.log('Page de test chargée avec succès');
+    </script>
+</body>
+</html>

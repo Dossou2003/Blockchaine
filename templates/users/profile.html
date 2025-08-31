@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header du profil -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="flex items-center space-x-6">
+            <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                <i class="fas fa-user text-white text-3xl"></i>
+            </div>
+            <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-900">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="text-gray-600">{{ user.email }}</p>
+                <p class="text-sm text-gray-500">Membre depuis {{ user.date_joined|date:"F Y" }}</p>
+            </div>
+            <div class="text-right">
+                <div class="text-2xl font-bold text-gray-900">${{ profile.current_balance|floatformat:2 }}</div>
+                <div class="text-sm text-gray-500">Solde actuel</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations du profil -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Informations personnelles -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Informations Personnelles</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
+                    <input type="text" value="{{ user.username }}" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
+                    <input type="text" value="{{ user.first_name|default:'' }}" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nom de famille</label>
+                    <input type="text" value="{{ user.last_name|default:'' }}" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" value="{{ user.email }}" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+            <button class="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors">
+                <i class="fas fa-save mr-2"></i>Mettre à jour
+            </button>
+        </div>
+
+        <!-- Paramètres de trading -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Paramètres de Trading</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mode de trading</label>
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" name="trading_mode" value="demo" {% if profile.is_demo_mode %}checked{% endif %} class="mr-2">
+                            <span class="text-sm">Démo</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="trading_mode" value="real" {% if not profile.is_demo_mode %}checked{% endif %} class="mr-2">
+                            <span class="text-sm">Réel</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tolérance au risque</label>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        <option value="low" {% if profile.risk_tolerance == 'low' %}selected{% endif %}>Faible - Conservateur</option>
+                        <option value="medium" {% if profile.risk_tolerance == 'medium' %}selected{% endif %}>Moyen - Équilibré</option>
+                        <option value="high" {% if profile.risk_tolerance == 'high' %}selected{% endif %}>Élevé - Agressif</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Symboles préférés</label>
+                    <input type="text" value="{{ profile.preferred_symbols|join:', ' }}" placeholder="BTC, ETH, ADA" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+            <button class="mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors">
+                <i class="fas fa-cog mr-2"></i>Appliquer
+            </button>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Préférences de Notifications</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <label class="flex items-center space-x-3">
+                <input type="checkbox" {% if profile.email_notifications %}checked{% endif %} class="h-4 w-4 text-blue-600 rounded">
+                <span class="text-sm font-medium text-gray-700">Notifications par email</span>
+            </label>
+            <label class="flex items-center space-x-3">
+                <input type="checkbox" {% if profile.push_notifications %}checked{% endif %} class="h-4 w-4 text-blue-600 rounded">
+                <span class="text-sm font-medium text-gray-700">Notifications push</span>
+            </label>
+            <label class="flex items-center space-x-3">
+                <input type="checkbox" {% if profile.trading_alerts %}checked{% endif %} class="h-4 w-4 text-blue-600 rounded">
+                <span class="text-sm font-medium text-gray-700">Alertes de trading</span>
+            </label>
+        </div>
+        <button class="mt-4 bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 transition-colors">
+            <i class="fas fa-bell mr-2"></i>Sauvegarder
+        </button>
+    </div>
+
+    <!-- Actions du compte -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Actions du Compte</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button class="bg-yellow-500 text-white py-3 px-4 rounded-md hover:bg-yellow-600 transition-colors">
+                <i class="fas fa-redo mr-2"></i>Réinitialiser le solde démo
+            </button>
+            <button class="bg-red-500 text-white py-3 px-4 rounded-md hover:bg-red-600 transition-colors">
+                <i class="fas fa-key mr-2"></i>Changer le mot de passe
+            </button>
+            <button class="bg-blue-500 text-white py-3 px-4 rounded-md hover:bg-blue-600 transition-colors">
+                <i class="fas fa-download mr-2"></i>Exporter mes données
+            </button>
+            <button class="bg-gray-500 text-white py-3 px-4 rounded-md hover:bg-gray-600 transition-colors">
+                <i class="fas fa-trash mr-2"></i>Supprimer le compte
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Statistiques de Trading</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+            <div class="p-4 bg-blue-50 rounded-lg">
+                <div class="text-2xl font-bold text-blue-600">0</div>
+                <div class="text-sm text-gray-600">Trades totaux</div>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+                <div class="text-2xl font-bold text-green-600">0%</div>
+                <div class="text-sm text-gray-600">Taux de réussite</div>
+            </div>
+            <div class="p-4 bg-yellow-50 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-600">0</div>
+                <div class="text-sm text-gray-600">Positions ouvertes</div>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-lg">
+                <div class="text-2xl font-bold text-purple-600">$0.00</div>
+                <div class="text-sm text-gray-600">Profit total</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion du mode de trading
+    const tradingModeRadios = document.querySelectorAll('input[name="trading_mode"]');
+    tradingModeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const isDemo = this.value === 'demo';
+            // Ici vous pouvez ajouter la logique pour changer le mode
+            console.log('Mode de trading changé:', this.value);
+        });
+    });
+    
+    // Gestion des notifications
+    const notificationCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+    notificationCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            console.log('Préférence de notification changée:', this.checked);
+        });
+    });
+    
+    // Boutons d'action
+    const resetDemoButton = document.querySelector('button:contains("Réinitialiser")');
+    if (resetDemoButton) {
+        resetDemoButton.addEventListener('click', function() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser votre solde de démonstration ?')) {
+                // Logique de réinitialisation
+                console.log('Réinitialisation du solde démo');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

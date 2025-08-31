@@ -1,0 +1,883 @@
+{% extends 'base.html' %}
+
+{% block title %}Trading - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- En-tête de la page -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Trading en Temps Réel</h1>
+                <p class="text-gray-600 mt-1">Exécutez vos trades avec l'aide de l'IA</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Solde Disponible</p>
+                    <p class="text-xl font-bold text-green-600" id="available-balance">$10,000.00</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">PnL Total</p>
+                    <p class="text-lg font-semibold" id="total-pnl">$0.00</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sélecteur de paire de trading -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Paire de Trading</h2>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-500">Mode:</span>
+                <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full" id="trading-mode">Démo</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Base</label>
+                <select id="base-currency" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="BTC">Bitcoin (BTC)</option>
+                    <option value="ETH">Ethereum (ETH)</option>
+                    <option value="BNB">Binance Coin (BNB)</option>
+                    <option value="ADA">Cardano (ADA)</option>
+                    <option value="SOL">Solana (SOL)</option>
+                </select>
+            </div>
+            
+            <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Quote</label>
+                <select id="quote-currency" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="USDT">Tether (USDT)</option>
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                </select>
+            </div>
+            
+            <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Intervalle</label>
+                <select id="timeframe" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="1m">1 minute</option>
+                    <option value="5m">5 minutes</option>
+                    <option value="15m">15 minutes</option>
+                    <option value="1h">1 heure</option>
+                    <option value="4h">4 heures</option>
+                    <option value="1d">1 jour</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique et indicateurs -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Graphique principal -->
+        <div class="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Graphique des Prix</h2>
+                <div class="flex items-center space-x-2">
+                    <button id="chart-type-candlestick" class="px-3 py-1 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg border border-blue-200">Candlestick</button>
+                    <button id="chart-type-line" class="px-3 py-1 text-sm font-medium text-gray-600 bg-gray-50 rounded-lg border border-gray-200">Ligne</button>
+                </div>
+            </div>
+            
+            <div class="h-96 bg-gray-50 rounded-lg flex items-center justify-center">
+                <canvas id="trading-chart" class="w-full h-full"></canvas>
+            </div>
+            
+            <!-- Indicateurs techniques -->
+            <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">RSI</p>
+                    <p class="text-sm font-semibold" id="rsi-value">65.4</p>
+                </div>
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">MACD</p>
+                    <p class="text-sm font-semibold" id="macd-value">0.0023</p>
+                </div>
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">Bollinger</p>
+                    <p class="text-sm font-semibold" id="bollinger-value">Haut</p>
+                </div>
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">Volume</p>
+                    <p class="text-sm font-semibold" id="volume-value">1.2M</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau de trading -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Exécuter un Trade</h2>
+            
+            <!-- Prix actuel -->
+            <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Prix Actuel</p>
+                    <p class="text-2xl font-bold text-gray-900" id="current-price">$45,250.00</p>
+                    <p class="text-sm text-green-600" id="price-change">+2.45% (+$1,080.00)</p>
+                </div>
+            </div>
+
+            <!-- Formulaire de trade -->
+            <form id="trade-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Type de Trade</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="buy-btn" class="w-full py-3 px-4 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            <i class="fas fa-arrow-up mr-2"></i>Acheter
+                        </button>
+                        <button type="button" id="sell-btn" class="w-full py-3 px-4 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                            <i class="fas fa-arrow-down mr-2"></i>Vendre
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant (USDT)</label>
+                    <input type="number" id="trade-amount" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Quantité</label>
+                    <input type="number" id="trade-quantity" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00000000" min="0" step="0.00000001" readonly>
+                </div>
+
+                <!-- Gestion des risques -->
+                <div class="border-t pt-4">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Gestion des Risques</h3>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Stop Loss (USDT)</label>
+                            <input type="number" id="stop-loss" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Take Profit (USDT)</label>
+                            <input type="number" id="take-profit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Résumé du trade -->
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="text-sm font-medium text-blue-800 mb-2">Résumé du Trade</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-blue-700">Frais estimés:</span>
+                            <span class="text-blue-800" id="estimated-fees">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-blue-700">Total:</span>
+                            <span class="text-blue-800 font-medium" id="total-cost">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="execute-trade-btn" class="w-full py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    <i class="fas fa-play mr-2"></i>Exécuter le Trade
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signaux IA -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Signaux IA</h2>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-500">Confiance:</span>
+                <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full" id="ai-confidence">85%</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Signal Principal</span>
+                    <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">ACHETER</span>
+                </div>
+                <p class="text-sm text-gray-600">LSTM + Transformer recommande une position longue basée sur l'analyse technique et la sentiment.</p>
+                <div class="mt-3 text-xs text-gray-500">
+                    <p>Confiance: 87%</p>
+                    <p>Dernière mise à jour: Il y a 2 min</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Analyse Technique</span>
+                    <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">NEUTRE</span>
+                </div>
+                <p class="text-sm text-gray-600">RSI au-dessus de 70, MACD positif, support solide à $44,200.</p>
+                <div class="mt-3 text-xs text-gray-500">
+                    <p>Score: 72/100</p>
+                    <p>Dernière mise à jour: Il y a 5 min</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Sentiment Marché</span>
+                    <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">POSITIF</span>
+                </div>
+                <p class="text-sm text-gray-600">Sentiment global positif, volume en hausse, adoption institutionnelle croissante.</p>
+                <div class="mt-3 text-xs text-gray-500">
+                    <p>Score: 78/100</p>
+                    <p>Dernière mise à jour: Il y a 10 min</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Positions ouvertes -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Positions Ouvertes</h2>
+            <button id="refresh-positions" class="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg border border-blue-200 hover:bg-blue-100">
+                <i class="fas fa-sync-alt mr-2"></i>Actualiser
+            </button>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paire</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taille</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix d'Entrée</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Actuel</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PnL</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="positions-table-body">
+                    <!-- Les positions seront chargées dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="no-positions" class="text-center py-8 text-gray-500 hidden">
+            <i class="fas fa-chart-line text-4xl mb-4"></i>
+            <p>Aucune position ouverte</p>
+            <p class="text-sm">Commencez à trader pour voir vos positions ici</p>
+        </div>
+    </div>
+
+    <!-- Historique des trades -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Historique des Trades</h2>
+            <div class="flex items-center space-x-2">
+                <select id="trade-history-filter" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="all">Tous les trades</option>
+                    <option value="buy">Achats uniquement</option>
+                    <option value="sell">Ventes uniquement</option>
+                    <option value="today">Aujourd'hui</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                </select>
+                <button id="refresh-trades" class="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg border border-blue-200 hover:bg-blue-100">
+                    <i class="fas fa-sync-alt mr-2"></i>Actualiser
+                </button>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paire</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taille</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="trades-table-body">
+                    <!-- Les trades seront chargés dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="no-trades" class="text-center py-8 text-gray-500 hidden">
+            <i class="fas fa-history text-4xl mb-4"></i>
+            <p>Aucun trade effectué</p>
+            <p class="text-sm">Vos trades apparaîtront ici</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de trade -->
+<div id="trade-confirmation-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                <i class="fas fa-question text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mt-4">Confirmer le Trade</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500" id="confirmation-message">
+                    Êtes-vous sûr de vouloir exécuter ce trade ?
+                </p>
+                <div class="mt-4 text-left space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Type:</span>
+                        <span class="font-medium" id="confirm-trade-type">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Montant:</span>
+                        <span class="font-medium" id="confirm-trade-amount">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Prix estimé:</span>
+                        <span class="font-medium" id="confirm-trade-price">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total:</span>
+                        <span class="font-medium" id="confirm-trade-total">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button id="confirm-trade-btn" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Confirmer
+                </button>
+                <button id="cancel-trade-btn" class="mt-2 px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                    Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de succès -->
+<div id="success-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                <i class="fas fa-check text-green-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mt-4">Trade Exécuté !</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500" id="success-message">
+                    Votre trade a été exécuté avec succès.
+                </p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button id="close-success-modal" class="px-4 py-2 bg-green-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales
+let currentTradeType = null;
+let currentPrice = 45250.00;
+let chart = null;
+let positions = [];
+let trades = [];
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTrading();
+    loadPositions();
+    loadTrades();
+    setupEventListeners();
+    startRealTimeUpdates();
+});
+
+function initializeTrading() {
+    // Initialiser le graphique
+    const ctx = document.getElementById('trading-chart').getContext('2d');
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: generateTimeLabels(100),
+            datasets: [{
+                label: 'Prix BTC/USDT',
+                data: generatePriceData(100),
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Temps'
+                    }
+                },
+                y: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Prix (USDT)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Mettre à jour les indicateurs
+    updateIndicators();
+}
+
+function setupEventListeners() {
+    // Boutons de type de trade
+    document.getElementById('buy-btn').addEventListener('click', () => setTradeType('buy'));
+    document.getElementById('sell-btn').addEventListener('click', () => setTradeType('sell'));
+    
+    // Changement de montant
+    document.getElementById('trade-amount').addEventListener('input', updateTradeSummary);
+    
+    // Changement de paire
+    document.getElementById('base-currency').addEventListener('change', updateTradingPair);
+    document.getElementById('quote-currency').addEventListener('change', updateTradingPair);
+    document.getElementById('timeframe').addEventListener('change', updateTimeframe);
+    
+    // Changement de type de graphique
+    document.getElementById('chart-type-candlestick').addEventListener('click', () => changeChartType('candlestick'));
+    document.getElementById('chart-type-line').addEventListener('click', () => changeChartType('line'));
+    
+    // Formulaire de trade
+    document.getElementById('trade-form').addEventListener('submit', handleTradeSubmission);
+    
+    // Boutons de rafraîchissement
+    document.getElementById('refresh-positions').addEventListener('click', loadPositions);
+    document.getElementById('refresh-trades').addEventListener('click', loadTrades);
+    
+    // Filtre d'historique
+    document.getElementById('trade-history-filter').addEventListener('change', filterTrades);
+    
+    // Modals
+    document.getElementById('cancel-trade-btn').addEventListener('click', closeTradeConfirmation);
+    document.getElementById('confirm-trade-btn').addEventListener('click', executeTrade);
+    document.getElementById('close-success-modal').addEventListener('click', closeSuccessModal);
+}
+
+function setTradeType(type) {
+    currentTradeType = type;
+    
+    // Mettre à jour l'apparence des boutons
+    document.getElementById('buy-btn').classList.remove('bg-green-600', 'hover:bg-green-700');
+    document.getElementById('buy-btn').classList.add('bg-gray-300', 'hover:bg-gray-400');
+    document.getElementById('sell-btn').classList.remove('bg-red-600', 'hover:bg-red-700');
+    document.getElementById('sell-btn').classList.add('bg-gray-300', 'hover:bg-gray-400');
+    
+    if (type === 'buy') {
+        document.getElementById('buy-btn').classList.remove('bg-gray-300', 'hover:bg-gray-400');
+        document.getElementById('buy-btn').classList.add('bg-green-600', 'hover:bg-green-700');
+    } else if (type === 'sell') {
+        document.getElementById('sell-btn').classList.remove('bg-gray-300', 'hover:bg-gray-400');
+        document.getElementById('sell-btn').classList.add('bg-red-600', 'hover:bg-red-700');
+    }
+    
+    // Activer le bouton d'exécution
+    document.getElementById('execute-trade-btn').disabled = false;
+    
+    // Mettre à jour le résumé
+    updateTradeSummary();
+}
+
+function updateTradeSummary() {
+    const amount = parseFloat(document.getElementById('trade-amount').value) || 0;
+    const quantity = amount / currentPrice;
+    
+    document.getElementById('trade-quantity').value = quantity.toFixed(8);
+    
+    // Calculer les frais (0.1% pour démo)
+    const fees = amount * 0.001;
+    const total = amount + fees;
+    
+    document.getElementById('estimated-fees').textContent = `$${fees.toFixed(2)}`;
+    document.getElementById('total-cost').textContent = `$${total.toFixed(2)}`;
+}
+
+function updateTradingPair() {
+    const base = document.getElementById('base-currency').value;
+    const quote = document.getElementById('quote-currency').value;
+    
+    // Simuler un changement de prix
+    currentPrice = Math.random() * 50000 + 20000;
+    document.getElementById('current-price').textContent = `$${currentPrice.toFixed(2)}`;
+    
+    // Mettre à jour le graphique
+    updateChart();
+    
+    // Mettre à jour les indicateurs
+    updateIndicators();
+    
+    // Mettre à jour le résumé du trade
+    updateTradeSummary();
+}
+
+function updateTimeframe() {
+    const timeframe = document.getElementById('timeframe').value;
+    
+    // Simuler une mise à jour du graphique selon l'intervalle
+    updateChart();
+}
+
+function changeChartType(type) {
+    // Mettre à jour l'apparence des boutons
+    document.getElementById('chart-type-candlestick').classList.remove('bg-blue-600', 'text-white');
+    document.getElementById('chart-type-candlestick').classList.add('bg-gray-50', 'text-gray-600');
+    document.getElementById('chart-type-line').classList.remove('bg-blue-600', 'text-white');
+    document.getElementById('chart-type-line').classList.add('bg-gray-50', 'text-gray-600');
+    
+    if (type === 'candlestick') {
+        document.getElementById('chart-type-candlestick').classList.remove('bg-gray-50', 'text-gray-600');
+        document.getElementById('chart-type-candlestick').classList.add('bg-blue-600', 'text-white');
+        chart.config.type = 'candlestick';
+    } else {
+        document.getElementById('chart-type-line').classList.remove('bg-gray-50', 'text-gray-600');
+        document.getElementById('chart-type-line').classList.add('bg-blue-600', 'text-white');
+        chart.config.type = 'line';
+    }
+    
+    chart.update();
+}
+
+function handleTradeSubmission(e) {
+    e.preventDefault();
+    
+    if (!currentTradeType) {
+        alert('Veuillez sélectionner un type de trade (Acheter ou Vendre)');
+        return;
+    }
+    
+    const amount = parseFloat(document.getElementById('trade-amount').value);
+    if (!amount || amount <= 0) {
+        alert('Veuillez entrer un montant valide');
+        return;
+    }
+    
+    // Afficher la modal de confirmation
+    showTradeConfirmation();
+}
+
+function showTradeConfirmation() {
+    const amount = parseFloat(document.getElementById('trade-amount').value);
+    const quantity = parseFloat(document.getElementById('trade-quantity').value);
+    const total = parseFloat(document.getElementById('total-cost').textContent.replace('$', ''));
+    
+    document.getElementById('confirm-trade-type').textContent = currentTradeType === 'buy' ? 'ACHETER' : 'VENDRE';
+    document.getElementById('confirm-trade-amount').textContent = `$${amount.toFixed(2)}`;
+    document.getElementById('confirm-trade-price').textContent = `$${currentPrice.toFixed(2)}`;
+    document.getElementById('confirm-trade-total').textContent = `$${total.toFixed(2)}`;
+    
+    document.getElementById('trade-confirmation-modal').classList.remove('hidden');
+}
+
+function closeTradeConfirmation() {
+    document.getElementById('trade-confirmation-modal').classList.add('hidden');
+}
+
+function executeTrade() {
+    // Simuler l'exécution du trade
+    const amount = parseFloat(document.getElementById('trade-amount').value);
+    const quantity = parseFloat(document.getElementById('trade-quantity').value);
+    
+    // Créer un nouveau trade
+    const newTrade = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        pair: `${document.getElementById('base-currency').value}/${document.getElementById('quote-currency').value}`,
+        type: currentTradeType,
+        size: quantity,
+        price: currentPrice,
+        total: amount,
+        status: 'completed'
+    };
+    
+    // Ajouter à l'historique
+    trades.unshift(newTrade);
+    
+    // Si c'est un achat, créer une position
+    if (currentTradeType === 'buy') {
+        const newPosition = {
+            id: Date.now(),
+            pair: newTrade.pair,
+            type: 'long',
+            size: quantity,
+            entryPrice: currentPrice,
+            currentPrice: currentPrice,
+            pnl: 0,
+            pnlPercent: 0
+        };
+        positions.push(newPosition);
+    }
+    
+    // Mettre à jour l'interface
+    updatePositionsTable();
+    updateTradesTable();
+    
+    // Fermer la modal de confirmation
+    closeTradeConfirmation();
+    
+    // Afficher la modal de succès
+    showSuccessModal();
+    
+    // Réinitialiser le formulaire
+    document.getElementById('trade-form').reset();
+    document.getElementById('execute-trade-btn').disabled = true;
+    currentTradeType = null;
+    
+    // Mettre à jour le solde
+    updateBalance();
+}
+
+function showSuccessModal() {
+    document.getElementById('success-modal').classList.remove('hidden');
+}
+
+function closeSuccessModal() {
+    document.getElementById('success-modal').classList.add('hidden');
+}
+
+function loadPositions() {
+    // Simuler le chargement des positions depuis l'API
+    // En production, ceci serait un appel API réel
+    updatePositionsTable();
+}
+
+function loadTrades() {
+    // Simuler le chargement des trades depuis l'API
+    // En production, ceci serait un appel API réel
+    updateTradesTable();
+}
+
+function updatePositionsTable() {
+    const tbody = document.getElementById('positions-table-body');
+    const noPositions = document.getElementById('no-positions');
+    
+    if (positions.length === 0) {
+        tbody.innerHTML = '';
+        noPositions.classList.remove('hidden');
+        return;
+    }
+    
+    noPositions.classList.add('hidden');
+    
+    tbody.innerHTML = positions.map(position => `
+        <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${position.pair}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <span class="px-2 py-1 text-xs font-medium ${position.type === 'long' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} rounded-full">
+                    ${position.type === 'long' ? 'LONG' : 'SHORT'}
+                </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${position.size.toFixed(8)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${position.entryPrice.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${position.currentPrice.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm ${position.pnl >= 0 ? 'text-green-600' : 'text-red-600'}">
+                $${position.pnl.toFixed(2)} (${position.pnlPercent.toFixed(2)}%)
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <button class="text-red-600 hover:text-red-900" onclick="closePosition(${position.id})">
+                    <i class="fas fa-times"></i> Fermer
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function updateTradesTable() {
+    const tbody = document.getElementById('trades-table-body');
+    const noTrades = document.getElementById('no-trades');
+    
+    if (trades.length === 0) {
+        tbody.innerHTML = '';
+        noTrades.classList.remove('hidden');
+        return;
+    }
+    
+    noTrades.classList.add('hidden');
+    
+    tbody.innerHTML = trades.map(trade => `
+        <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(trade.date).toLocaleString()}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${trade.pair}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <span class="px-2 py-1 text-xs font-medium ${trade.type === 'buy' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} rounded-full">
+                    ${trade.type === 'buy' ? 'ACHAT' : 'VENTE'}
+                </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${trade.size.toFixed(8)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${trade.price.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${trade.total.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                    ${trade.status}
+                </span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterTrades() {
+    const filter = document.getElementById('trade-history-filter').value;
+    
+    // En production, ceci filtrerait les trades côté serveur
+    // Pour la démo, on recharge simplement tous les trades
+    loadTrades();
+}
+
+function closePosition(positionId) {
+    const positionIndex = positions.findIndex(p => p.id === positionId);
+    if (positionIndex === -1) return;
+    
+    const position = positions[positionIndex];
+    
+    // Créer un trade de fermeture
+    const closeTrade = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        pair: position.pair,
+        type: position.type === 'long' ? 'sell' : 'buy',
+        size: position.size,
+        price: position.currentPrice,
+        total: position.size * position.currentPrice,
+        status: 'completed'
+    };
+    
+    // Ajouter à l'historique
+    trades.unshift(closeTrade);
+    
+    // Supprimer la position
+    positions.splice(positionIndex, 1);
+    
+    // Mettre à jour l'interface
+    updatePositionsTable();
+    updateTradesTable();
+    updateBalance();
+}
+
+function updateBalance() {
+    // Simuler la mise à jour du solde
+    // En production, ceci viendrait de l'API
+    const totalPnL = positions.reduce((sum, pos) => sum + pos.pnl, 0);
+    document.getElementById('total-pnl').textContent = `$${totalPnL.toFixed(2)}`;
+    
+    if (totalPnL >= 0) {
+        document.getElementById('total-pnl').classList.remove('text-red-600');
+        document.getElementById('total-pnl').classList.add('text-green-600');
+    } else {
+        document.getElementById('total-pnl').classList.remove('text-green-600');
+        document.getElementById('total-pnl').classList.add('text-red-600');
+    }
+}
+
+function updateChart() {
+    // Simuler la mise à jour du graphique
+    const newData = generatePriceData(100);
+    chart.data.datasets[0].data = newData;
+    chart.update('none');
+}
+
+function updateIndicators() {
+    // Simuler la mise à jour des indicateurs techniques
+    const rsi = Math.random() * 100;
+    const macd = (Math.random() - 0.5) * 0.01;
+    const bollinger = Math.random() > 0.5 ? 'Haut' : 'Bas';
+    const volume = (Math.random() * 2 + 0.5).toFixed(1) + 'M';
+    
+    document.getElementById('rsi-value').textContent = rsi.toFixed(1);
+    document.getElementById('macd-value').textContent = macd.toFixed(4);
+    document.getElementById('bollinger-value').textContent = bollinger;
+    document.getElementById('volume-value').textContent = volume;
+}
+
+function startRealTimeUpdates() {
+    // Simuler les mises à jour en temps réel
+    setInterval(() => {
+        // Mettre à jour le prix
+        const priceChange = (Math.random() - 0.5) * 0.02; // ±1%
+        currentPrice *= (1 + priceChange);
+        
+        document.getElementById('current-price').textContent = `$${currentPrice.toFixed(2)}`;
+        
+        // Mettre à jour le changement de prix
+        const changePercent = priceChange * 100;
+        const changeAmount = currentPrice * priceChange;
+        
+        if (changePercent >= 0) {
+            document.getElementById('price-change').textContent = `+${changePercent.toFixed(2)}% (+$${changeAmount.toFixed(2)})`;
+            document.getElementById('price-change').classList.remove('text-red-600');
+            document.getElementById('price-change').classList.add('text-green-600');
+        } else {
+            document.getElementById('price-change').textContent = `${changePercent.toFixed(2)}% ($${changeAmount.toFixed(2)})`;
+            document.getElementById('price-change').classList.remove('text-green-600');
+            document.getElementById('price-change').classList.add('text-red-600');
+        }
+        
+        // Mettre à jour les positions
+        positions.forEach(position => {
+            const pnl = (currentPrice - position.entryPrice) * position.size;
+            const pnlPercent = ((currentPrice - position.entryPrice) / position.entryPrice) * 100;
+            
+            position.currentPrice = currentPrice;
+            position.pnl = pnl;
+            position.pnlPercent = pnlPercent;
+        });
+        
+        // Mettre à jour l'interface
+        updatePositionsTable();
+        updateBalance();
+        
+        // Mettre à jour le graphique toutes les 5 secondes
+        if (Date.now() % 5000 < 1000) {
+            updateChart();
+            updateIndicators();
+        }
+    }, 1000);
+}
+
+// Fonctions utilitaires
+function generateTimeLabels(count) {
+    const labels = [];
+    const now = new Date();
+    
+    for (let i = count - 1; i >= 0; i--) {
+        const time = new Date(now.getTime() - i * 60000); // 1 minute d'intervalle
+        labels.push(time.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+    }
+    
+    return labels;
+}
+
+function generatePriceData(count) {
+    const data = [];
+    let price = 45000;
+    
+    for (let i = 0; i < count; i++) {
+        price += (Math.random() - 0.5) * 1000;
+        data.push(Math.max(price, 1000)); // Prix minimum de $1000
+    }
+    
+    return data;
+}
+</script>
+{% endblock %}

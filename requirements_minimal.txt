@@ -1,0 +1,28 @@
+# Trading AI Platform - Requirements minimales pour test
+# Compatible Python 3.10+
+
+# Django et extensions
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-environ==0.11.2
+
+# Channels et WebSockets
+channels==4.0.0
+channels-redis==4.1.0
+websockets==12.0
+
+# Redis et Celery
+redis==4.5.4
+celery==5.3.4
+
+# HTTP et API
+requests==2.31.0
+python-dotenv==1.0.0
+
+# Base de données
+psycopg2-binary==2.9.9
+
+# Production
+whitenoise==6.6.0
+gunicorn==21.2.0

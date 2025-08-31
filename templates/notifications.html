@@ -1,0 +1,799 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- En-tête de la page -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Notifications</h1>
+            <p class="text-gray-600">Restez informé de vos activités de trading et des signaux AI</p>
+        </div>
+        <div class="flex space-x-3">
+            <button id="mark-all-read" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                <i class="fas fa-check-double mr-2"></i>Tout marquer comme lu
+            </button>
+            <button id="clear-all" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                <i class="fas fa-trash mr-2"></i>Tout effacer
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistiques des notifications -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                    <i class="fas fa-bell text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Total</p>
+                    <p class="text-2xl font-bold text-gray-900" id="total-notifications">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Non lues</p>
+                    <p class="text-2xl font-bold text-gray-900" id="unread-notifications">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                    <i class="fas fa-chart-line text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Trading</p>
+                    <p class="text-2xl font-bold text-gray-900" id="trading-notifications">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                    <i class="fas fa-robot text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">AI</p>
+                    <p class="text-2xl font-bold text-gray-900" id="ai-notifications">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres et recherche -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
+                <input type="text" id="search-notifications" placeholder="Rechercher dans les notifications..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                <select id="type-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Tous les types</option>
+                    <option value="trade">Trading</option>
+                    <option value="ai_signal">Signal AI</option>
+                    <option value="balance">Solde</option>
+                    <option value="risk">Risque</option>
+                    <option value="system">Système</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                <select id="status-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Tous</option>
+                    <option value="unread">Non lues</option>
+                    <option value="read">Lues</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Période</label>
+                <select id="period-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="all">Tout</option>
+                    <option value="today">Aujourd'hui</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des notifications -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Notifications</h2>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-600">Tri:</span>
+                <select id="sort-order" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="newest">Plus récentes</option>
+                    <option value="oldest">Plus anciennes</option>
+                    <option value="priority">Par priorité</option>
+                </select>
+            </div>
+        </div>
+        
+        <div id="notifications-container" class="space-y-3">
+            <!-- Les notifications seront chargées ici -->
+            <div class="text-center text-gray-500 py-8">
+                <i class="fas fa-bell text-4xl mb-4"></i>
+                <p class="text-lg">Chargement des notifications...</p>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div id="pagination" class="mt-6 flex justify-center">
+            <!-- La pagination sera générée ici -->
+        </div>
+    </div>
+
+    <!-- Paramètres de notification -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Paramètres de notification</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Notifications push</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="push-trades" class="mr-2" checked>
+                        <span class="text-sm text-gray-700">Trades exécutés</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="push-signals" class="mr-2" checked>
+                        <span class="text-sm text-gray-700">Nouveaux signaux AI</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="push-balance" class="mr-2" checked>
+                        <span class="text-sm text-gray-700">Changements de solde</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="push-risk" class="mr-2" checked>
+                        <span class="text-sm text-gray-700">Alertes de risque</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Notifications par email</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="email-trades" class="mr-2">
+                        <span class="text-sm text-gray-700">Résumé quotidien des trades</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="email-signals" class="mr-2">
+                        <span class="text-sm text-gray-700">Signaux AI importants</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="email-balance" class="mr-2">
+                        <span class="text-sm text-gray-700">Rapports de performance</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="email-system" class="mr-2">
+                        <span class="text-sm text-gray-700">Maintenance système</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6 pt-6 border-t border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Préférences avancées</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Fréquence des notifications</label>
+                    <select id="notification-frequency" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="immediate">Immédiate</option>
+                        <option value="5min">Toutes les 5 minutes</option>
+                        <option value="15min">Toutes les 15 minutes</option>
+                        <option value="1hour">Toutes les heures</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Heures de notification</label>
+                    <div class="flex space-x-2">
+                        <input type="time" id="notify-start" value="08:00" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <span class="text-gray-500 self-center">à</span>
+                        <input type="time" id="notify-end" value="22:00" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Fuseau horaire</label>
+                    <select id="timezone" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="UTC">UTC</option>
+                        <option value="Europe/Paris" selected>Europe/Paris</option>
+                        <option value="America/New_York">America/New_York</option>
+                        <option value="Asia/Tokyo">Asia/Tokyo</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6 flex justify-end">
+            <button id="save-settings" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                <i class="fas fa-save mr-2"></i>Sauvegarder les paramètres
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let notifications = [];
+let filteredNotifications = [];
+let currentPage = 1;
+let notificationsPerPage = 10;
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    loadNotifications();
+    loadNotificationSettings();
+});
+
+function setupEventListeners() {
+    // Boutons principaux
+    document.getElementById('mark-all-read').addEventListener('click', markAllAsRead);
+    document.getElementById('clear-all').addEventListener('click', clearAllNotifications);
+    document.getElementById('save-settings').addEventListener('click', saveNotificationSettings);
+    
+    // Filtres
+    document.getElementById('search-notifications').addEventListener('input', filterNotifications);
+    document.getElementById('type-filter').addEventListener('change', filterNotifications);
+    document.getElementById('status-filter').addEventListener('change', filterNotifications);
+    document.getElementById('period-filter').addEventListener('change', filterNotifications);
+    document.getElementById('sort-order').addEventListener('change', sortNotifications);
+}
+
+function loadNotifications() {
+    // Charger les notifications depuis l'API
+    fetch('/api/core/notifications/')
+        .then(response => response.json())
+        .then(data => {
+            notifications = data.results || [];
+            filteredNotifications = [...notifications];
+            updateNotificationsDisplay();
+            updateNotificationStats();
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des notifications:', error);
+            // Utiliser des données simulées
+            loadDemoNotifications();
+        });
+}
+
+function loadDemoNotifications() {
+    notifications = [
+        {
+            id: 1,
+            title: 'Trade exécuté avec succès',
+            message: 'Votre ordre d\'achat de 0.5 BTC à $45,000 a été exécuté.',
+            notification_type: 'trade',
+            is_read: false,
+            created_at: new Date(Date.now() - 1000 * 60 * 5).toISOString(), // 5 minutes ago
+            priority: 'high'
+        },
+        {
+            id: 2,
+            title: 'Nouveau signal AI',
+            message: 'Signal d\'achat pour ETH/USDT avec 85% de confiance.',
+            notification_type: 'ai_signal',
+            is_read: false,
+            created_at: new Date(Date.now() - 1000 * 60 * 15).toISOString(), // 15 minutes ago
+            priority: 'medium'
+        },
+        {
+            id: 3,
+            title: 'Solde mis à jour',
+            message: 'Votre solde a été mis à jour: $10,250 (+$250).',
+            notification_type: 'balance',
+            is_read: true,
+            created_at: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // 1 hour ago
+            priority: 'low'
+        },
+        {
+            id: 4,
+            title: 'Alerte de risque',
+            message: 'Attention: Votre position BTC/USDT approche du stop loss.',
+            notification_type: 'risk',
+            is_read: false,
+            created_at: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
+            priority: 'high'
+        },
+        {
+            id: 5,
+            title: 'Maintenance système',
+            message: 'Maintenance prévue le 20 janvier de 02:00 à 04:00 UTC.',
+            notification_type: 'system',
+            is_read: true,
+            created_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // 1 day ago
+            priority: 'medium'
+        }
+    ];
+    
+    filteredNotifications = [...notifications];
+    updateNotificationsDisplay();
+    updateNotificationStats();
+}
+
+function updateNotificationsDisplay() {
+    const container = document.getElementById('notifications-container');
+    
+    if (filteredNotifications.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-gray-500 py-8">
+                <i class="fas fa-bell-slash text-4xl mb-4"></i>
+                <p class="text-lg">Aucune notification trouvée</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Pagination
+    const startIndex = (currentPage - 1) * notificationsPerPage;
+    const endIndex = startIndex + notificationsPerPage;
+    const pageNotifications = filteredNotifications.slice(startIndex, endIndex);
+    
+    container.innerHTML = pageNotifications.map(notification => `
+        <div class="border rounded-lg p-4 ${
+            notification.is_read ? 'bg-gray-50' : 'bg-white border-l-4 border-l-blue-500'
+        }">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <h3 class="text-lg font-semibold text-gray-900">${notification.title}</h3>
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            getPriorityColor(notification.priority)
+                        }">
+                            ${notification.priority === 'high' ? 'Haute' : 
+                              notification.priority === 'medium' ? 'Moyenne' : 'Basse'}
+                        </span>
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            getTypeColor(notification.notification_type)
+                        }">
+                            ${getTypeLabel(notification.notification_type)}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-3">${notification.message}</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span>${formatDate(notification.created_at)}</span>
+                        <div class="flex space-x-2">
+                            ${!notification.is_read ? `
+                                <button onclick="markAsRead(${notification.id})" class="text-blue-600 hover:text-blue-800">
+                                    Marquer comme lu
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteNotification(${notification.id})" class="text-red-600 hover:text-red-800">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    updatePagination();
+}
+
+function getPriorityColor(priority) {
+    switch (priority) {
+        case 'high': return 'bg-red-100 text-red-800';
+        case 'medium': return 'bg-yellow-100 text-yellow-800';
+        case 'low': return 'bg-green-100 text-green-800';
+        default: return 'bg-gray-100 text-gray-800';
+    }
+}
+
+function getTypeColor(type) {
+    switch (type) {
+        case 'trade': return 'bg-blue-100 text-blue-800';
+        case 'ai_signal': return 'bg-purple-100 text-purple-800';
+        case 'balance': return 'bg-green-100 text-green-800';
+        case 'risk': return 'bg-red-100 text-red-800';
+        case 'system': return 'bg-gray-100 text-gray-800';
+        default: return 'bg-gray-100 text-gray-800';
+    }
+}
+
+function getTypeLabel(type) {
+    switch (type) {
+        case 'trade': return 'Trading';
+        case 'ai_signal': return 'AI';
+        case 'balance': return 'Solde';
+        case 'risk': return 'Risque';
+        case 'system': return 'Système';
+        default: return 'Autre';
+    }
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 60) return `Il y a ${diffMins} minute${diffMins > 1 ? 's' : ''}`;
+    if (diffHours < 24) return `Il y a ${diffHours} heure${diffHours > 1 ? 's' : ''}`;
+    if (diffDays < 7) return `Il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
+    return date.toLocaleDateString();
+}
+
+function updateNotificationStats() {
+    const total = notifications.length;
+    const unread = notifications.filter(n => !n.is_read).length;
+    const trading = notifications.filter(n => n.notification_type === 'trade').length;
+    const ai = notifications.filter(n => n.notification_type === 'ai_signal').length;
+    
+    document.getElementById('total-notifications').textContent = total;
+    document.getElementById('unread-notifications').textContent = unread;
+    document.getElementById('trading-notifications').textContent = trading;
+    document.getElementById('ai-notifications').textContent = ai;
+}
+
+function filterNotifications() {
+    const searchTerm = document.getElementById('search-notifications').value.toLowerCase();
+    const typeFilter = document.getElementById('type-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const periodFilter = document.getElementById('period-filter').value;
+    
+    filteredNotifications = notifications.filter(notification => {
+        const matchesSearch = notification.title.toLowerCase().includes(searchTerm) || 
+                             notification.message.toLowerCase().includes(searchTerm);
+        const matchesType = !typeFilter || notification.notification_type === typeFilter;
+        const matchesStatus = !statusFilter || 
+                             (statusFilter === 'unread' && !notification.is_read) ||
+                             (statusFilter === 'read' && notification.is_read);
+        const matchesPeriod = !periodFilter || matchesPeriodFilter(notification.created_at, periodFilter);
+        
+        return matchesSearch && matchesType && matchesStatus && matchesPeriod;
+    });
+    
+    currentPage = 1;
+    updateNotificationsDisplay();
+}
+
+function matchesPeriodFilter(createdAt, period) {
+    const date = new Date(createdAt);
+    const now = new Date();
+    
+    switch (period) {
+        case 'today':
+            return date.toDateString() === now.toDateString();
+        case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            return date >= weekAgo;
+        case 'month':
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            return date >= monthAgo;
+        default:
+            return true;
+    }
+}
+
+function sortNotifications() {
+    const sortOrder = document.getElementById('sort-order').value;
+    
+    filteredNotifications.sort((a, b) => {
+        switch (sortOrder) {
+            case 'newest':
+                return new Date(b.created_at) - new Date(a.created_at);
+            case 'oldest':
+                return new Date(a.created_at) - new Date(b.created_at);
+            case 'priority':
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                return priorityOrder[b.priority] - priorityOrder[a.priority];
+            default:
+                return 0;
+        }
+    });
+    
+    currentPage = 1;
+    updateNotificationsDisplay();
+}
+
+function updatePagination() {
+    const totalPages = Math.ceil(filteredNotifications.length / notificationsPerPage);
+    const pagination = document.getElementById('pagination');
+    
+    if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let paginationHTML = '<div class="flex space-x-2">';
+    
+    // Bouton précédent
+    if (currentPage > 1) {
+        paginationHTML += `
+            <button onclick="changePage(${currentPage - 1})" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        `;
+    }
+    
+    // Pages
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === currentPage) {
+            paginationHTML += `
+                <button class="px-3 py-2 bg-blue-600 text-white rounded-lg">
+                    ${i}
+                </button>
+            `;
+        } else {
+            paginationHTML += `
+                <button onclick="changePage(${i})" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    ${i}
+                </button>
+            `;
+        }
+    }
+    
+    // Bouton suivant
+    if (currentPage < totalPages) {
+        paginationHTML += `
+            <button onclick="changePage(${currentPage + 1})" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        `;
+    }
+    
+    paginationHTML += '</div>';
+    pagination.innerHTML = paginationHTML;
+}
+
+function changePage(page) {
+    currentPage = page;
+    updateNotificationsDisplay();
+}
+
+function markAsRead(notificationId) {
+    fetch(`/api/core/notifications/${notificationId}/mark-read/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const notification = notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.is_read = true;
+                updateNotificationsDisplay();
+                updateNotificationStats();
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors du marquage comme lu:', error);
+    });
+}
+
+function markAllAsRead() {
+    fetch('/api/core/notifications/mark-all-read/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            notifications.forEach(n => n.is_read = true);
+            updateNotificationsDisplay();
+            updateNotificationStats();
+            showNotification('Toutes les notifications marquées comme lues', 'success');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors du marquage de toutes les notifications:', error);
+    });
+}
+
+function deleteNotification(notificationId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette notification?')) {
+        fetch(`/api/core/notifications/${notificationId}/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                notifications = notifications.filter(n => n.id !== notificationId);
+                filteredNotifications = filteredNotifications.filter(n => n.id !== notificationId);
+                updateNotificationsDisplay();
+                updateNotificationStats();
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la suppression:', error);
+        });
+    }
+}
+
+function clearAllNotifications() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer toutes les notifications? Cette action est irréversible.')) {
+        fetch('/api/core/notifications/clear-all/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                notifications = [];
+                filteredNotifications = [];
+                updateNotificationsDisplay();
+                updateNotificationStats();
+                showNotification('Toutes les notifications supprimées', 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la suppression de toutes les notifications:', error);
+        });
+    }
+}
+
+function loadNotificationSettings() {
+    // Charger les paramètres de notification depuis l'API
+    fetch('/api/users/notification-settings/')
+        .then(response => response.json())
+        .then(data => {
+            populateNotificationSettings(data);
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des paramètres:', error);
+            // Utiliser des paramètres par défaut
+            loadDefaultNotificationSettings();
+        });
+}
+
+function loadDefaultNotificationSettings() {
+    const defaultSettings = {
+        push: {
+            trades: true,
+            signals: true,
+            balance: true,
+            risk: true
+        },
+        email: {
+            trades: false,
+            signals: false,
+            balance: false,
+            system: false
+        },
+        advanced: {
+            frequency: 'immediate',
+            start_time: '08:00',
+            end_time: '22:00',
+            timezone: 'Europe/Paris'
+        }
+    };
+    
+    populateNotificationSettings(defaultSettings);
+}
+
+function populateNotificationSettings(settings) {
+    // Paramètres push
+    if (settings.push) {
+        document.getElementById('push-trades').checked = settings.push.trades || false;
+        document.getElementById('push-signals').checked = settings.push.signals || false;
+        document.getElementById('push-balance').checked = settings.push.balance || false;
+        document.getElementById('push-risk').checked = settings.push.risk || false;
+    }
+    
+    // Paramètres email
+    if (settings.email) {
+        document.getElementById('email-trades').checked = settings.email.trades || false;
+        document.getElementById('email-signals').checked = settings.email.signals || false;
+        document.getElementById('email-balance').checked = settings.email.balance || false;
+        document.getElementById('email-system').checked = settings.email.system || false;
+    }
+    
+    // Paramètres avancés
+    if (settings.advanced) {
+        document.getElementById('notification-frequency').value = settings.advanced.frequency || 'immediate';
+        document.getElementById('notify-start').value = settings.advanced.start_time || '08:00';
+        document.getElementById('notify-end').value = settings.advanced.end_time || '22:00';
+        document.getElementById('timezone').value = settings.advanced.timezone || 'Europe/Paris';
+    }
+}
+
+function saveNotificationSettings() {
+    const settings = {
+        push: {
+            trades: document.getElementById('push-trades').checked,
+            signals: document.getElementById('push-signals').checked,
+            balance: document.getElementById('push-balance').checked,
+            risk: document.getElementById('push-risk').checked
+        },
+        email: {
+            trades: document.getElementById('email-trades').checked,
+            signals: document.getElementById('email-signals').checked,
+            balance: document.getElementById('email-balance').checked,
+            system: document.getElementById('email-system').checked
+        },
+        advanced: {
+            frequency: document.getElementById('notification-frequency').value,
+            start_time: document.getElementById('notify-start').value,
+            end_time: document.getElementById('notify-end').value,
+            timezone: document.getElementById('timezone').value
+        }
+    };
+    
+    fetch('/api/users/notification-settings/', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(settings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Paramètres de notification sauvegardés!', 'success');
+        } else {
+            showNotification('Erreur lors de la sauvegarde', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors de la sauvegarde des paramètres:', error);
+        showNotification('Erreur lors de la sauvegarde', 'error');
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type) {
+    // Créer une notification temporaire
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Supprimer après 3 secondes
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

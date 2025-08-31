@@ -1,0 +1,835 @@
+{% extends 'base.html' %}
+
+{% block title %}Signaux AI - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- En-tête de la page -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Signaux AI</h1>
+            <p class="text-gray-600">Analysez les signaux de trading générés par l'intelligence artificielle</p>
+        </div>
+        <div class="flex space-x-3">
+            <button id="refresh-signals" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200">
+                <i class="fas fa-sync-alt mr-2"></i>Actualiser
+            </button>
+            <button id="auto-refresh-toggle" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                <i class="fas fa-play mr-2"></i>Auto-refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistiques des signaux -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                    <i class="fas fa-signal text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Signaux actifs</p>
+                    <p class="text-2xl font-bold text-gray-900" id="active-signals">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                    <i class="fas fa-chart-line text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Précision</p>
+                    <p class="text-2xl font-bold text-gray-900" id="accuracy">0%</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                    <i class="fas fa-clock text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Dernier signal</p>
+                    <p class="text-2xl font-bold text-gray-900" id="last-signal">-</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                    <i class="fas fa-robot text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Modèles actifs</p>
+                    <p class="text-2xl font-bold text-gray-900" id="active-models">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres et recherche -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
+                <input type="text" id="search-signals" placeholder="Rechercher par symbole, type..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Type de signal</label>
+                <select id="signal-type-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Tous</option>
+                    <option value="buy">Achat</option>
+                    <option value="sell">Vente</option>
+                    <option value="hold">Attendre</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Symbole</label>
+                <select id="symbol-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Tous</option>
+                    <option value="BTCUSDT">BTC/USDT</option>
+                    <option value="ETHUSDT">ETH/USDT</option>
+                    <option value="ADAUSDT">ADA/USDT</option>
+                    <option value="BNBUSDT">BNB/USDT</option>
+                    <option value="SOLUSDT">SOL/USDT</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Confiance</label>
+                <select id="confidence-filter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Tous</option>
+                    <option value="80">80%+</option>
+                    <option value="60">60%+</option>
+                    <option value="40">40%+</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signaux en temps réel -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Signaux en temps réel</h2>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-600">Mise à jour:</span>
+                <span id="last-update" class="text-sm font-medium text-gray-900">-</span>
+            </div>
+        </div>
+        
+        <div id="signals-container" class="space-y-4">
+            <!-- Les signaux seront chargés ici -->
+            <div class="text-center text-gray-500 py-8">
+                <i class="fas fa-robot text-4xl mb-4"></i>
+                <p class="text-lg">Chargement des signaux...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modèles AI -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Modèles d'intelligence artificielle</h2>
+            <button id="train-model-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                <i class="fas fa-brain mr-2"></i>Entraîner un modèle
+            </button>
+        </div>
+        
+        <div id="models-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Les modèles seront chargés ici -->
+        </div>
+    </div>
+
+    <!-- Analyse de marché -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Analyse de marché</h2>
+            <div class="flex space-x-2">
+                <button class="analysis-btn active" data-timeframe="1h">1H</button>
+                <button class="analysis-btn" data-timeframe="4h">4H</button>
+                <button class="analysis-btn" data-timeframe="1d">1J</button>
+                <button class="analysis-btn" data-timeframe="1w">1S</button>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Indicateurs techniques -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Indicateurs techniques</h3>
+                <div id="technical-indicators" class="space-y-3">
+                    <!-- Les indicateurs seront chargés ici -->
+                </div>
+            </div>
+            
+            <!-- Sentiment du marché -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Sentiment du marché</h3>
+                <div id="market-sentiment" class="space-y-4">
+                    <!-- Le sentiment sera chargé ici -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance des signaux -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Performance des signaux</h2>
+            <div class="flex space-x-2">
+                <button class="performance-btn active" data-period="7d">7 jours</button>
+                <button class="performance-btn" data-period="30d">30 jours</button>
+                <button class="performance-btn" data-period="90d">90 jours</button>
+            </div>
+        </div>
+        
+        <div class="h-64">
+            <canvas id="performance-chart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Modal d'entraînement de modèle -->
+<div id="train-model-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Entraîner un nouveau modèle</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom du modèle</label>
+                    <input type="text" id="model-name" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Mon modèle LSTM">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Type de modèle</label>
+                    <select id="model-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="lstm">LSTM</option>
+                        <option value="transformer">Transformer</option>
+                        <option value="cnn">CNN</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Symbole</label>
+                    <select id="model-symbol" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="BTCUSDT">BTC/USDT</option>
+                        <option value="ETHUSDT">ETH/USDT</option>
+                        <option value="ADAUSDT">ADA/USDT</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Période d'entraînement</label>
+                    <select id="training-period" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="30d">30 jours</option>
+                        <option value="90d">90 jours</option>
+                        <option value="180d">180 jours</option>
+                        <option value="1y">1 an</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex space-x-3 mt-6">
+                <button id="modal-cancel" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-400">
+                    Annuler
+                </button>
+                <button id="modal-train" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700">
+                    Entraîner
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let signals = [];
+let models = [];
+let performanceChart = null;
+let autoRefreshInterval = null;
+let lastUpdate = new Date();
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    initializeAISignals();
+    setupEventListeners();
+    loadInitialData();
+    startAutoRefresh();
+});
+
+function initializeAISignals() {
+    // Initialiser le graphique de performance
+    const ctx = document.getElementById('performance-chart').getContext('2d');
+    performanceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Précision des signaux',
+                data: [],
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    
+    // Initialiser les boutons d'analyse
+    document.querySelectorAll('.analysis-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.analysis-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            loadMarketAnalysis(this.dataset.timeframe);
+        });
+    });
+    
+    // Initialiser les boutons de performance
+    document.querySelectorAll('.performance-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.performance-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            loadPerformanceData(this.dataset.period);
+        });
+    });
+}
+
+function setupEventListeners() {
+    // Boutons principaux
+    document.getElementById('refresh-signals').addEventListener('click', loadInitialData);
+    document.getElementById('auto-refresh-toggle').addEventListener('click', toggleAutoRefresh);
+    document.getElementById('train-model-btn').addEventListener('click', showTrainModelModal);
+    
+    // Filtres
+    document.getElementById('search-signals').addEventListener('input', filterSignals);
+    document.getElementById('signal-type-filter').addEventListener('change', filterSignals);
+    document.getElementById('symbol-filter').addEventListener('change', filterSignals);
+    document.getElementById('confidence-filter').addEventListener('change', filterSignals);
+    
+    // Modal
+    document.getElementById('modal-cancel').addEventListener('click', hideTrainModelModal);
+    document.getElementById('modal-train').addEventListener('click', trainModel);
+}
+
+function loadInitialData() {
+    loadSignals();
+    loadModels();
+    loadMarketAnalysis('1h');
+    loadPerformanceData('7d');
+    updateLastUpdate();
+}
+
+function loadSignals() {
+    // Utiliser des données simulées
+    signals = generateDemoSignals();
+    updateSignalsDisplay();
+    updateSignalsStats();
+}
+
+function generateDemoSignals() {
+    const symbols = ['BTCUSDT', 'ETHUSDT', 'ADAUSDT', 'BNBUSDT', 'SOLUSDT'];
+    const types = ['buy', 'sell', 'hold'];
+    const demoSignals = [];
+    
+    for (let i = 0; i < 10; i++) {
+        const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+        const type = types[Math.floor(Math.random() * types.length)];
+        const confidence = Math.floor(Math.random() * 40) + 60; // 60-100%
+        const price = 45000 + (Math.random() - 0.5) * 10000;
+        
+        demoSignals.push({
+            id: i + 1,
+            symbol: symbol,
+            signal_type: type,
+            confidence: confidence,
+            price: price,
+            expires_at: new Date(Date.now() + Math.random() * 24 * 60 * 60 * 1000).toISOString(),
+            ai_model: `Modèle ${Math.floor(Math.random() * 3) + 1}`,
+            notes: `Signal ${type} basé sur l'analyse technique de ${symbol}`,
+            market_conditions: 'Tendance haussière avec volume élevé',
+            created_at: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000).toISOString()
+        });
+    }
+    
+    return demoSignals;
+}
+
+function updateSignalsDisplay() {
+    const container = document.getElementById('signals-container');
+    
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-gray-500 py-8">
+                <i class="fas fa-robot text-4xl mb-4"></i>
+                <p class="text-lg">Aucun signal disponible</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = signals.map(signal => `
+        <div class="border rounded-lg p-4 ${
+            signal.signal_type === 'buy' ? 'border-green-200 bg-green-50' : 
+            signal.signal_type === 'sell' ? 'border-red-200 bg-red-50' : 
+            'border-yellow-200 bg-yellow-50'
+        }">
+            <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center space-x-3">
+                    <span class="text-lg font-semibold text-gray-900">${signal.symbol}</span>
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                        signal.signal_type === 'buy' ? 'bg-green-100 text-green-800' : 
+                        signal.signal_type === 'sell' ? 'bg-red-100 text-red-800' : 
+                        'bg-yellow-100 text-yellow-800'
+                    }">
+                        ${signal.signal_type === 'buy' ? 'ACHETER' : 
+                          signal.signal_type === 'sell' ? 'VENDRE' : 'ATTENDRE'}
+                    </span>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-gray-600">Expire le</div>
+                    <div class="text-sm font-medium text-gray-900">${new Date(signal.expires_at).toLocaleString()}</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                <div>
+                    <span class="text-sm text-gray-600">Prix cible:</span>
+                    <span class="ml-2 font-medium text-gray-900">$${signal.price.toLocaleString()}</span>
+                </div>
+                <div>
+                    <span class="text-sm text-gray-600">Confiance:</span>
+                    <span class="ml-2 font-medium ${
+                        signal.confidence >= 80 ? 'text-green-600' : 
+                        signal.confidence >= 60 ? 'text-yellow-600' : 'text-red-600'
+                    }">${signal.confidence}%</span>
+                </div>
+                <div>
+                    <span class="text-sm text-gray-600">Modèle:</span>
+                    <span class="ml-2 font-medium text-gray-900">${signal.ai_model}</span>
+                </div>
+            </div>
+            
+            <div class="text-sm text-gray-700 mb-3">${signal.notes}</div>
+            
+            <div class="flex justify-between items-center">
+                <div class="text-xs text-gray-500">
+                    ${new Date(signal.created_at).toLocaleString()}
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="executeSignal(${signal.id})" class="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
+                        Exécuter
+                    </button>
+                    <button onclick="viewSignalDetails(${signal.id})" class="text-xs bg-gray-600 text-white px-3 py-1 rounded hover:bg-gray-700">
+                        Détails
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateSignalsStats() {
+    const activeSignals = signals.filter(s => new Date(s.expires_at) > new Date()).length;
+    const accuracy = calculateAccuracy();
+    const lastSignal = signals.length > 0 ? new Date(signals[0].created_at).toLocaleTimeString() : '-';
+    const activeModels = new Set(signals.map(s => s.ai_model)).size;
+    
+    document.getElementById('active-signals').textContent = activeSignals;
+    document.getElementById('accuracy').textContent = `${accuracy}%`;
+    document.getElementById('last-signal').textContent = lastSignal;
+    document.getElementById('active-models').textContent = activeModels;
+}
+
+function calculateAccuracy() {
+    // Simulation du calcul de précision
+    return Math.floor(Math.random() * 20) + 75; // 75-95%
+}
+
+function loadModels() {
+    // Utiliser des données simulées
+    models = generateDemoModels();
+    updateModelsDisplay();
+}
+
+function generateDemoModels() {
+    return [
+        {
+            id: 1,
+            name: 'LSTM BTC v2.1',
+            model_type: 'lstm',
+            symbol: 'BTCUSDT',
+            accuracy: 87.5,
+            is_active: true,
+            total_predictions: 1250,
+            correct_predictions: 1094,
+            last_training_date: '2024-01-10',
+            created_at: '2024-01-01'
+        },
+        {
+            id: 2,
+            name: 'Transformer ETH v1.8',
+            model_type: 'transformer',
+            symbol: 'ETHUSDT',
+            accuracy: 82.3,
+            is_active: true,
+            total_predictions: 890,
+            correct_predictions: 732,
+            last_training_date: '2024-01-08',
+            created_at: '2023-12-15'
+        },
+        {
+            id: 3,
+            name: 'CNN Multi-Asset v3.0',
+            model_type: 'cnn',
+            symbol: 'MULTI',
+            accuracy: 79.8,
+            is_active: false,
+            total_predictions: 2100,
+            correct_predictions: 1676,
+            last_training_date: '2024-01-05',
+            created_at: '2023-11-20'
+        }
+    ];
+}
+
+function updateModelsDisplay() {
+    const container = document.getElementById('models-container');
+    
+    container.innerHTML = models.map(model => `
+        <div class="border rounded-lg p-4 ${
+            model.is_active ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'
+        }">
+            <div class="flex justify-between items-start mb-3">
+                <h3 class="text-lg font-semibold text-gray-900">${model.name}</h3>
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    model.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                }">
+                    ${model.is_active ? 'Actif' : 'Inactif'}
+                </span>
+            </div>
+            
+            <div class="space-y-2 mb-4">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Type:</span>
+                    <span class="font-medium text-gray-900">${model.model_type.toUpperCase()}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Symbole:</span>
+                    <span class="font-medium text-gray-900">${model.symbol}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Précision:</span>
+                    <span class="font-medium ${
+                        model.accuracy >= 80 ? 'text-green-600' : 
+                        model.accuracy >= 60 ? 'text-yellow-600' : 'text-red-600'
+                    }">${model.accuracy}%</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Prédictions:</span>
+                    <span class="font-medium text-gray-900">${model.total_predictions}</span>
+                </div>
+            </div>
+            
+            <div class="flex space-x-2">
+                <button onclick="toggleModel(${model.id})" class="flex-1 text-xs ${
+                    model.is_active ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'
+                } text-white px-3 py-1 rounded">
+                    ${model.is_active ? 'Désactiver' : 'Activer'}
+                </button>
+                <button onclick="evaluateModel(${model.id})" class="flex-1 text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
+                    Évaluer
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadMarketAnalysis(timeframe) {
+    // Utiliser des données simulées
+    const analysis = generateDemoMarketAnalysis(timeframe);
+    updateTechnicalIndicators(analysis.technical);
+    updateMarketSentiment(analysis.sentiment);
+}
+
+function generateDemoMarketAnalysis(timeframe) {
+    return {
+        technical: {
+            rsi: 65.4,
+            macd: 'Bullish',
+            bollinger_bands: 'Upper',
+            ema_20: 45200,
+            sma_50: 44800,
+            support: 44000,
+            resistance: 46000
+        },
+        sentiment: {
+            overall: 'Bullish',
+            score: 72,
+            news_sentiment: 'Positive',
+            social_sentiment: 'Neutral',
+            institutional_flow: 'Inflow'
+        }
+    };
+}
+
+function updateTechnicalIndicators(indicators) {
+    const container = document.getElementById('technical-indicators');
+    
+    container.innerHTML = `
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">RSI</div>
+                <div class="text-lg font-semibold ${
+                    indicators.rsi > 70 ? 'text-red-600' : 
+                    indicators.rsi < 30 ? 'text-green-600' : 'text-gray-900'
+                }">${indicators.rsi}</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">MACD</div>
+                <div class="text-lg font-semibold ${
+                    indicators.macd === 'Bullish' ? 'text-green-600' : 'text-red-600'
+                }">${indicators.macd}</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">Bollinger Bands</div>
+                <div class="text-lg font-semibold text-gray-900">${indicators.bollinger_bands}</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">EMA 20</div>
+                <div class="text-lg font-semibold text-gray-900">$${indicators.ema_20.toLocaleString()}</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">Support</div>
+                <div class="text-lg font-semibold text-green-600">$${indicators.support.toLocaleString()}</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="text-sm text-gray-600">Résistance</div>
+                <div class="text-lg font-semibold text-red-600">$${indicators.resistance.toLocaleString()}</div>
+            </div>
+        </div>
+    `;
+}
+
+function updateMarketSentiment(sentiment) {
+    const container = document.getElementById('market-sentiment');
+    
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Sentiment global</span>
+                    <span class="text-sm font-semibold ${
+                        sentiment.overall === 'Bullish' ? 'text-green-600' : 
+                        sentiment.overall === 'Bearish' ? 'text-red-600' : 'text-yellow-600'
+                    }">${sentiment.overall}</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: ${sentiment.score}%"></div>
+                </div>
+                <div class="text-xs text-gray-600 mt-1">Score: ${sentiment.score}/100</div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-3">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-sm text-gray-600">Sentiment des news</span>
+                    <span class="text-sm font-medium ${
+                        sentiment.news_sentiment === 'Positive' ? 'text-green-600' : 
+                        sentiment.news_sentiment === 'Negative' ? 'text-red-600' : 'text-yellow-600'
+                    }">${sentiment.news_sentiment}</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-sm text-gray-600">Sentiment social</span>
+                    <span class="text-sm font-medium ${
+                        sentiment.social_sentiment === 'Positive' ? 'text-green-600' : 
+                        sentiment.social_sentiment === 'Negative' ? 'text-red-600' : 'text-yellow-600'
+                    }">${sentiment.social_sentiment}</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="text-sm text-gray-600">Flux institutionnel</span>
+                    <span class="text-sm font-medium ${
+                        sentiment.institutional_flow === 'Inflow' ? 'text-green-600' : 'text-red-600'
+                    }">${sentiment.institutional_flow}</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function loadPerformanceData(period) {
+    // Utiliser des données simulées
+    const data = generateDemoPerformanceData(period);
+    updatePerformanceChart(data);
+}
+
+function generateDemoPerformanceData(period) {
+    const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
+    const labels = [];
+    const data = [];
+    
+    for (let i = days - 1; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString());
+        data.push(75 + Math.random() * 20); // 75-95%
+    }
+    
+    return { labels, data };
+}
+
+function updatePerformanceChart(data) {
+    if (performanceChart) {
+        performanceChart.data.labels = data.labels;
+        performanceChart.data.datasets[0].data = data.data;
+        performanceChart.update();
+    }
+}
+
+function filterSignals() {
+    const searchTerm = document.getElementById('search-signals').value.toLowerCase();
+    const typeFilter = document.getElementById('signal-type-filter').value;
+    const symbolFilter = document.getElementById('symbol-filter').value;
+    const confidenceFilter = document.getElementById('confidence-filter').value;
+    
+    let filteredSignals = signals.filter(signal => {
+        const matchesSearch = signal.symbol.toLowerCase().includes(searchTerm) || 
+                             signal.notes.toLowerCase().includes(searchTerm);
+        const matchesType = !typeFilter || signal.signal_type === typeFilter;
+        const matchesSymbol = !symbolFilter || signal.symbol === symbolFilter;
+        const matchesConfidence = !confidenceFilter || signal.confidence >= parseInt(confidenceFilter);
+        
+        return matchesSearch && matchesType && matchesSymbol && matchesConfidence;
+    });
+    
+    updateSignalsDisplay(filteredSignals);
+}
+
+function updateSignalsDisplay(filteredSignals = null) {
+    const signalsToDisplay = filteredSignals || signals;
+    
+    if (signalsToDisplay.length === 0) {
+        document.getElementById('signals-container').innerHTML = `
+            <div class="text-center text-gray-500 py-8">
+                <i class="fas fa-search text-4xl mb-4"></i>
+                <p class="text-lg">Aucun signal ne correspond aux critères</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Réutiliser la logique d'affichage existante
+    signals = signalsToDisplay;
+    updateSignalsDisplay();
+}
+
+function toggleAutoRefresh() {
+    const btn = document.getElementById('auto-refresh-toggle');
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+        btn.innerHTML = '<i class="fas fa-play mr-2"></i>Auto-refresh';
+        btn.className = 'bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700';
+    } else {
+        startAutoRefresh();
+        btn.innerHTML = '<i class="fas fa-pause mr-2"></i>Pause';
+        btn.className = 'bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700';
+    }
+}
+
+function startAutoRefresh() {
+    autoRefreshInterval = setInterval(() => {
+        loadSignals();
+        updateLastUpdate();
+    }, 30000); // Toutes les 30 secondes
+}
+
+function updateLastUpdate() {
+    lastUpdate = new Date();
+    document.getElementById('last-update').textContent = lastUpdate.toLocaleTimeString();
+}
+
+function showTrainModelModal() {
+    document.getElementById('train-model-modal').classList.remove('hidden');
+}
+
+function hideTrainModelModal() {
+    document.getElementById('train-model-modal').classList.add('hidden');
+}
+
+function trainModel() {
+    const name = document.getElementById('model-name').value;
+    const type = document.getElementById('model-type').value;
+    const symbol = document.getElementById('model-symbol').value;
+    const period = document.getElementById('training-period').value;
+    
+    if (!name) {
+        alert('Veuillez entrer un nom pour le modèle');
+        return;
+    }
+    
+    // Simuler l'entraînement
+    hideTrainModelModal();
+    showNotification('Entraînement du modèle démarré. Cela peut prendre plusieurs heures.', 'success');
+    
+    // Vider le formulaire
+    document.getElementById('model-name').value = '';
+}
+
+function executeSignal(signalId) {
+    const signal = signals.find(s => s.id === signalId);
+    if (signal) {
+        showNotification(`Signal ${signal.signal_type} pour ${signal.symbol} exécuté!`, 'success');
+    }
+}
+
+function viewSignalDetails(signalId) {
+    const signal = signals.find(s => s.id === signalId);
+    if (signal) {
+        alert(`Détails du signal ${signalId}:\n${JSON.stringify(signal, null, 2)}`);
+    }
+}
+
+function toggleModel(modelId) {
+    const model = models.find(m => m.id === modelId);
+    if (model) {
+        model.is_active = !model.is_active;
+        updateModelsDisplay();
+        showNotification(`Modèle ${model.name} ${model.is_active ? 'activé' : 'désactivé'}`, 'success');
+    }
+}
+
+function evaluateModel(modelId) {
+    const model = models.find(m => m.id === modelId);
+    if (model) {
+        showNotification(`Évaluation du modèle ${model.name} en cours...`, 'success');
+    }
+}
+
+function showNotification(message, type) {
+    // Créer une notification temporaire
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Supprimer après 3 secondes
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

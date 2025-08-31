@@ -1,0 +1,637 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil - Trading AI Platform{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- En-tête de la page -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Mon Profil</h1>
+            <p class="text-gray-600">Gérez vos informations personnelles et paramètres de trading</p>
+        </div>
+        <div class="flex space-x-3">
+            <button id="save-profile" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                <i class="fas fa-save mr-2"></i>Sauvegarder
+            </button>
+            <button id="reset-demo" class="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700">
+                <i class="fas fa-undo mr-2"></i>Reset Démo
+            </button>
+        </div>
+    </div>
+
+    <!-- Informations personnelles -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Informations personnelles</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nom d'utilisateur</label>
+                <input type="text" id="username" value="{{ user.username }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" readonly>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input type="email" id="email" value="{{ user.email }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
+                <input type="text" id="first_name" value="{{ user.first_name }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nom</label>
+                <input type="text" id="last_name" value="{{ user.last_name }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+        </div>
+    </div>
+
+    <!-- Profil de trading -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Profil de trading</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Mode de trading</label>
+                <div class="flex items-center space-x-4">
+                    <label class="flex items-center">
+                        <input type="radio" name="trading_mode" value="demo" class="mr-2" {% if user.profile.is_demo_mode %}checked{% endif %}>
+                        <span class="text-sm text-gray-700">Mode Démonstration</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="trading_mode" value="real" class="mr-2" {% if not user.profile.is_demo_mode %}checked{% endif %}>
+                        <span class="text-sm text-gray-700">Mode Réel</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Solde actuel</label>
+                <div class="text-2xl font-bold text-gray-900">${{ user.profile.current_balance|floatformat:2 }}</div>
+                <div class="text-sm text-gray-600">
+                    {% if user.profile.is_demo_mode %}
+                        Solde de démonstration
+                    {% else %}
+                        Solde réel
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Solde initial</label>
+                <div class="text-lg font-medium text-gray-900">${{ user.profile.demo_balance|floatformat:2 }}</div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Date d'inscription</label>
+                <div class="text-lg font-medium text-gray-900">{{ user.date_joined|date:"d/m/Y" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestion des risques -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Gestion des risques</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Taille maximale de position (%)</label>
+                <input type="number" id="max_position_size" value="5" min="1" max="100" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <div class="text-xs text-gray-500 mt-1">Pourcentage du capital total</div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Perte maximale quotidienne (%)</label>
+                <input type="number" id="max_daily_loss" value="10" min="1" max="50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <div class="text-xs text-gray-500 mt-1">Arrêt automatique si atteint</div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Drawdown maximum (%)</label>
+                <input type="number" id="max_drawdown" value="20" min="5" max="50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <div class="text-xs text-gray-500 mt-1">Perte maximale depuis le pic</div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Stop Loss par défaut (%)</label>
+                <input type="number" id="default_stop_loss" value="2" min="0.5" max="10" step="0.5" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <div class="text-xs text-gray-500 mt-1">Appliquer automatiquement</div>
+            </div>
+        </div>
+        
+        <div class="mt-6 space-y-3">
+            <label class="flex items-center">
+                <input type="checkbox" id="use_stop_loss" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Utiliser automatiquement les Stop Loss</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="use_take_profit" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Utiliser automatiquement les Take Profit</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="auto_close_losing" class="mr-2">
+                <span class="text-sm text-gray-700">Fermer automatiquement les positions perdantes</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Préférences de notification -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Préférences de notification</h2>
+        
+        <div class="space-y-4">
+            <label class="flex items-center">
+                <input type="checkbox" id="notify_trades" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Notifications de trades</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="notify_signals" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Notifications de signaux AI</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="notify_balance" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Notifications de changement de solde</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="notify_risk" class="mr-2" checked>
+                <span class="text-sm text-gray-700">Alertes de risque</span>
+            </label>
+            
+            <label class="flex items-center">
+                <input type="checkbox" id="email_notifications" class="mr-2">
+                <span class="text-sm text-gray-700">Notifications par email</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Statistiques de trading -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Statistiques de trading</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-gray-900" id="total-trades">0</div>
+                <div class="text-sm text-gray-600">Total des trades</div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600" id="winning-trades">0</div>
+                <div class="text-sm text-gray-600">Trades gagnants</div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-2xl font-bold text-red-600" id="losing-trades">0</div>
+                <div class="text-sm text-gray-600">Trades perdants</div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600" id="win-rate">0%</div>
+                <div class="text-sm text-gray-600">Taux de réussite</div>
+            </div>
+        </div>
+        
+        <div class="mt-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Performance mensuelle</h3>
+            <div class="h-48">
+                <canvas id="monthly-performance-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Sécurité</h2>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Ancien mot de passe</label>
+                <input type="password" id="old-password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nouveau mot de passe</label>
+                <input type="password" id="new-password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Confirmer le nouveau mot de passe</label>
+                <input type="password" id="confirm-password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <button id="change-password" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                <i class="fas fa-key mr-2"></i>Changer le mot de passe
+            </button>
+        </div>
+    </div>
+
+    <!-- Suppression de compte -->
+    <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+        <h2 class="text-xl font-semibold text-red-900 mb-4">Zone dangereuse</h2>
+        <p class="text-red-700 mb-4">Ces actions sont irréversibles. Soyez certain de votre choix.</p>
+        
+        <button id="delete-account" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+            <i class="fas fa-trash mr-2"></i>Supprimer mon compte
+        </button>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let monthlyPerformanceChart = null;
+let profileData = {};
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    initializeProfile();
+    setupEventListeners();
+    loadProfileData();
+    loadTradingStats();
+});
+
+function initializeProfile() {
+    // Initialiser le graphique de performance mensuelle
+    const ctx = document.getElementById('monthly-performance-chart').getContext('2d');
+    monthlyPerformanceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Performance mensuelle',
+                data: [],
+                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderColor: 'rgb(59, 130, 246)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function setupEventListeners() {
+    // Boutons principaux
+    document.getElementById('save-profile').addEventListener('click', saveProfile);
+    document.getElementById('reset-demo').addEventListener('click', resetDemoBalance);
+    document.getElementById('change-password').addEventListener('click', changePassword);
+    document.getElementById('delete-account').addEventListener('click', deleteAccount);
+    
+    // Changements de mode de trading
+    document.querySelectorAll('input[name="trading_mode"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateTradingMode(this.value);
+        });
+    });
+}
+
+function loadProfileData() {
+    // Charger les données du profil depuis l'API
+    fetch('/api/users/profile/')
+        .then(response => response.json())
+        .then(data => {
+            profileData = data;
+            populateProfileForm(data);
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement du profil:', error);
+            // Utiliser des données simulées
+            loadDemoProfileData();
+        });
+}
+
+function loadDemoProfileData() {
+    profileData = {
+        username: '{{ user.username }}',
+        email: '{{ user.email }}',
+        first_name: '{{ user.first_name }}',
+        last_name: '{{ user.last_name }}',
+        is_demo_mode: {{ user.profile.is_demo_mode|yesno:"true,false" }},
+        current_balance: {{ user.profile.current_balance }},
+        demo_balance: {{ user.profile.demo_balance }},
+        risk_settings: {
+            max_position_size: 5,
+            max_daily_loss: 10,
+            max_drawdown: 20,
+            default_stop_loss: 2,
+            use_stop_loss: true,
+            use_take_profit: true,
+            auto_close_losing: false
+        },
+        notifications: {
+            trades: true,
+            signals: true,
+            balance: true,
+            risk: true,
+            email: false
+        }
+    };
+    
+    populateProfileForm(profileData);
+}
+
+function populateProfileForm(data) {
+    // Remplir le formulaire avec les données
+    document.getElementById('email').value = data.email || '';
+    document.getElementById('first_name').value = data.first_name || '';
+    document.getElementById('last_name').value = data.last_name || '';
+    
+    // Mode de trading
+    if (data.is_demo_mode) {
+        document.querySelector('input[value="demo"]').checked = true;
+    } else {
+        document.querySelector('input[value="real"]').checked = true;
+    }
+    
+    // Paramètres de risque
+    if (data.risk_settings) {
+        document.getElementById('max_position_size').value = data.risk_settings.max_position_size || 5;
+        document.getElementById('max_daily_loss').value = data.risk_settings.max_daily_loss || 10;
+        document.getElementById('max_drawdown').value = data.risk_settings.max_drawdown || 20;
+        document.getElementById('default_stop_loss').value = data.risk_settings.default_stop_loss || 2;
+        document.getElementById('use_stop_loss').checked = data.risk_settings.use_stop_loss || false;
+        document.getElementById('use_take_profit').checked = data.risk_settings.use_take_profit || false;
+        document.getElementById('auto_close_losing').checked = data.risk_settings.auto_close_losing || false;
+    }
+    
+    // Notifications
+    if (data.notifications) {
+        document.getElementById('notify_trades').checked = data.notifications.trades || false;
+        document.getElementById('notify_signals').checked = data.notifications.signals || false;
+        document.getElementById('notify_balance').checked = data.notifications.balance || false;
+        document.getElementById('notify_risk').checked = data.notifications.risk || false;
+        document.getElementById('email_notifications').checked = data.notifications.email || false;
+    }
+}
+
+function loadTradingStats() {
+    // Charger les statistiques de trading
+    fetch('/api/trading/statistics/')
+        .then(response => response.json())
+        .then(data => {
+            updateTradingStats(data);
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des statistiques:', error);
+            // Utiliser des données simulées
+            loadDemoTradingStats();
+        });
+}
+
+function loadDemoTradingStats() {
+    const demoStats = {
+        total_trades: 45,
+        winning_trades: 28,
+        losing_trades: 17,
+        win_rate: 62.2,
+        monthly_performance: generateDemoMonthlyPerformance()
+    };
+    
+    updateTradingStats(demoStats);
+}
+
+function generateDemoMonthlyPerformance() {
+    const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+    const performance = [];
+    
+    for (let i = 0; i < 12; i++) {
+        performance.push(Math.floor(Math.random() * 40) - 20); // -20% à +20%
+    }
+    
+    return { months, performance };
+}
+
+function updateTradingStats(stats) {
+    document.getElementById('total-trades').textContent = stats.total_trades;
+    document.getElementById('winning-trades').textContent = stats.winning_trades;
+    document.getElementById('losing-trades').textContent = stats.losing_trades;
+    document.getElementById('win-rate').textContent = `${stats.win_rate}%`;
+    
+    // Mettre à jour le graphique
+    if (stats.monthly_performance && monthlyPerformanceChart) {
+        monthlyPerformanceChart.data.labels = stats.monthly_performance.months;
+        monthlyPerformanceChart.data.datasets[0].data = stats.monthly_performance.performance;
+        monthlyPerformanceChart.update();
+    }
+}
+
+function saveProfile() {
+    // Collecter les données du formulaire
+    const profileData = {
+        email: document.getElementById('email').value,
+        first_name: document.getElementById('first_name').value,
+        last_name: document.getElementById('last_name').value,
+        risk_settings: {
+            max_position_size: parseInt(document.getElementById('max_position_size').value),
+            max_daily_loss: parseInt(document.getElementById('max_daily_loss').value),
+            max_drawdown: parseInt(document.getElementById('max_drawdown').value),
+            default_stop_loss: parseFloat(document.getElementById('default_stop_loss').value),
+            use_stop_loss: document.getElementById('use_stop_loss').checked,
+            use_take_profit: document.getElementById('use_take_profit').checked,
+            auto_close_losing: document.getElementById('auto_close_losing').checked
+        },
+        notifications: {
+            trades: document.getElementById('notify_trades').checked,
+            signals: document.getElementById('notify_signals').checked,
+            balance: document.getElementById('notify_balance').checked,
+            risk: document.getElementById('notify_risk').checked,
+            email: document.getElementById('email_notifications').checked
+        }
+    };
+    
+    // Sauvegarder via l'API
+    fetch('/api/users/profile/', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(profileData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Profil sauvegardé avec succès!', 'success');
+        } else {
+            showNotification('Erreur lors de la sauvegarde', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors de la sauvegarde:', error);
+        showNotification('Erreur lors de la sauvegarde', 'error');
+    });
+}
+
+function updateTradingMode(mode) {
+    const isDemo = mode === 'demo';
+    
+    fetch('/api/users/profile/toggle-mode/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ mode: mode })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification(`Mode ${isDemo ? 'démonstration' : 'réel'} activé`, 'success');
+            // Recharger la page pour mettre à jour les données
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification('Erreur lors du changement de mode', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors du changement de mode:', error);
+        showNotification('Erreur lors du changement de mode', 'error');
+    });
+}
+
+function resetDemoBalance() {
+    if (confirm('Êtes-vous sûr de vouloir réinitialiser votre solde de démonstration à $10,000?')) {
+        fetch('/api/users/profile/reset-demo/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Solde de démonstration réinitialisé!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showNotification('Erreur lors de la réinitialisation', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la réinitialisation:', error);
+            showNotification('Erreur lors de la réinitialisation', 'error');
+        });
+    }
+}
+
+function changePassword() {
+    const oldPassword = document.getElementById('old-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    
+    if (!oldPassword || !newPassword || !confirmPassword) {
+        showNotification('Veuillez remplir tous les champs', 'error');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showNotification('Les mots de passe ne correspondent pas', 'error');
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        showNotification('Le nouveau mot de passe doit contenir au moins 8 caractères', 'error');
+        return;
+    }
+    
+    fetch('/api/users/change-password/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            old_password: oldPassword,
+            new_password: newPassword
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Mot de passe changé avec succès!', 'success');
+            // Vider les champs
+            document.getElementById('old-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+        } else {
+            showNotification(data.message || 'Erreur lors du changement de mot de passe', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors du changement de mot de passe:', error);
+        showNotification('Erreur lors du changement de mot de passe', 'error');
+    });
+}
+
+function deleteAccount() {
+    if (confirm('ATTENTION: Cette action est irréversible. Toutes vos données seront supprimées définitivement. Êtes-vous absolument certain?')) {
+        const password = prompt('Veuillez entrer votre mot de passe pour confirmer:');
+        if (!password) return;
+        
+        fetch('/api/users/delete-account/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Compte supprimé. Redirection...', 'success');
+                setTimeout(() => window.location.href = '/', 2000);
+            } else {
+                showNotification(data.message || 'Erreur lors de la suppression', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la suppression:', error);
+            showNotification('Erreur lors de la suppression', 'error');
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type) {
+    // Créer une notification temporaire
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Supprimer après 3 secondes
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Configuration Django
+SECRET_KEY=your-secret-key-here
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Base de données
+DATABASE_URL=sqlite:///db.sqlite3
+
+# Redis
+REDIS_URL=redis://127.0.0.1:6379/0
+
+# APIs de trading
+BINANCE_API_KEY=your-binance-api-key
+BINANCE_SECRET_KEY=your-binance-secret-key
+ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
+
+# Configuration IA
+AI_MODEL_PATH=./ai_models
+AI_CONFIDENCE_THRESHOLD=0.7
+
+# Configuration de production
+STATIC_ROOT=./staticfiles
+MEDIA_ROOT=./media
